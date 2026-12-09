@@ -15,6 +15,7 @@ public class Transaction {
     private BigDecimal amount;
     private String merchant;
     private String location;
+    private String riskReason;
     private Instant createdAt;
 
     @Enumerated(EnumType.STRING)
