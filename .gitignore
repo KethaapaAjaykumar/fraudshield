@@ -3,7 +3,8 @@ target/
 .mvn/wrapper/maven-wrapper.jar
 !**/src/main/**/target/
 !**/src/test/**/target/
-
+ml/data/
+ml/.venv/
 ### STS ###
 .apt_generated
 .classpath
@@ -31,3 +32,11 @@ build/
 
 ### VS Code ###
 .vscode/
+
+# Python
+__pycache__/
+*.pyc
+
+# Secrets and logs
+.env
+*.log
