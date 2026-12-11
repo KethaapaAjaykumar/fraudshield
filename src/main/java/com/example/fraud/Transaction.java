@@ -14,8 +14,11 @@ public class Transaction {
     private Long userId;
     private BigDecimal amount;
     private String merchant;
+    private String category;
     private String location;
     private String riskReason;
+    private Double mlScore;
+    private String scoredBy;
     private Instant createdAt;
 
     @Enumerated(EnumType.STRING)

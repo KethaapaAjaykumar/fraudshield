@@ -7,8 +7,10 @@ import requests
 BASE = "http://localhost:8080"
 CITIES = ["Delhi", "Mumbai", "Bangalore", "Chennai", "Kolkata", "Pune"]
 MERCHANTS = ["Amazon", "Zomato", "Uber", "Flipkart", "Swiggy", "BigBasket", "IRCTC"]
+CATEGORIES = ["entertainment", "food_dining", "gas_transport", "grocery_net", "grocery_pos",
+              "health_fitness", "home", "kids_pets", "misc_net", "misc_pos",
+              "personal_care", "shopping_net", "shopping_pos", "travel"]
 
-# How many events to send. Override with: python generate\generate.py 500
 N = int(sys.argv[1]) if len(sys.argv) > 1 else 200
 
 token = requests.post(
@@ -19,7 +21,6 @@ headers = {"Authorization": f"Bearer {token}"}
 
 
 def home_city(user_id):
-    # Each user always shops from the same home city
     return CITIES[user_id % len(CITIES)]
 
 
@@ -31,26 +32,26 @@ def send(user_id, amount, merchant, city):
             "userId": user_id,
             "amount": amount,
             "merchant": merchant,
+            "category": random.choice(CATEGORIES),
             "location": city,
         },
     )
-    r.raise_for_status()
+    if not r.ok:
+        print("Request failed:", r.status_code, r.text)
+        r.raise_for_status()
 
 
 for i in range(N):
-    user = random.randint(1000, 5000)  # many users, so velocity rarely triggers by accident
+    user = random.randint(1000, 5000)
     roll = random.random()
 
     if roll < 0.90:
-        # Normal: small amount, home city
-        send(user, round(random.uniform(50, 5000), 2),
-             random.choice(MERCHANTS), home_city(user))
+        amount = min(round(random.lognormvariate(3.8, 0.8), 2), 400)
+        send(user, amount, random.choice(MERCHANTS), home_city(user))
     elif roll < 0.95:
-        # Suspicious: very large amount
         send(user, round(random.uniform(100000, 500000), 2),
              random.choice(MERCHANTS), home_city(user))
     else:
-        # Suspicious: burst of 7 quick transactions
         for _ in range(7):
             send(user, round(random.uniform(10, 300), 2),
                  random.choice(MERCHANTS), home_city(user))

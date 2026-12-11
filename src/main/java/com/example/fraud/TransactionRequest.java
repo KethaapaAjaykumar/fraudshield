@@ -22,5 +22,8 @@ public class TransactionRequest {
     private String merchant;
 
     @NotBlank
+    private String category;
+
+    @NotBlank
     private String location;
 }
