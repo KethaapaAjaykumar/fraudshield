@@ -26,10 +26,7 @@ services:
       - key: JWT_SECRET
         generateValue: true
       - key: ML_SERVICE_URL
-        fromService:
-          type: web
-          name: fraudshield-ml
-          property: host
+        value: https://fraudshield-ml.onrender.com
       - key: CORS_ALLOWED_ORIGINS
         value: https://fraudshield-front.onrender.com,https://kethaapaajaykumar.github.io,http://localhost:5500,http://127.0.0.1:5500
       - key: SPRING_JPA_HIBERNATE_DDL_AUTO
