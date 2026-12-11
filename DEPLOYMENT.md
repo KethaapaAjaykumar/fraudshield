@@ -68,7 +68,7 @@ fall back to `PLAINTEXT`.
 ## Frontend API URL
 
 The frontend uses `http://localhost:8080` on localhost. On a hosted domain it
-uses `https://fraudshield-app.onrender.com`.
+uses `https://fraudshield-app-0z3q.onrender.com`.
 
 If the Render app has a different hostname, edit:
 

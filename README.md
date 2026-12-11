@@ -1,84 +1,203 @@
 # FraudShield
 
-FraudShield is a real-time transaction fraud detection demo built with Spring Boot,
-Kafka, MySQL, FastAPI, and XGBoost. It accepts transactions, scores them asynchronously,
-and lets analysts review flagged cases.
+<p align="center">
+  <strong>Real-time transaction fraud detection with Java, Kafka, XGBoost, and a classic analyst dashboard.</strong>
+</p>
+
+<p align="center">
+  <a href="https://fraudshield-front.onrender.com">
+    <img src="https://img.shields.io/badge/Live%20Frontend-Open%20Dashboard-d4a84f?style=for-the-badge" alt="Open live frontend">
+  </a>
+  <a href="https://fraudshield-app-0z3q.onrender.com/actuator/health">
+    <img src="https://img.shields.io/badge/API%20Health-Check%20Status-3e7460?style=for-the-badge" alt="Check API health">
+  </a>
+</p>
+
+<p align="center">
+  <img src="https://img.shields.io/badge/Java-21-ED8B00?logo=openjdk&logoColor=white" alt="Java 21">
+  <img src="https://img.shields.io/badge/Spring%20Boot-4.2-6DB33F?logo=springboot&logoColor=white" alt="Spring Boot">
+  <img src="https://img.shields.io/badge/Kafka-4.4-231F20?logo=apachekafka&logoColor=white" alt="Kafka">
+  <img src="https://img.shields.io/badge/MySQL-TiDB%20Cloud-4479A1?logo=mysql&logoColor=white" alt="MySQL-compatible TiDB">
+  <img src="https://img.shields.io/badge/FastAPI-ML-009688?logo=fastapi&logoColor=white" alt="FastAPI">
+  <img src="https://img.shields.io/badge/XGBoost-Model-FF6600" alt="XGBoost">
+</p>
+
+---
+
+## Live demo
+
+| Service | URL |
+|---|---|
+| Analyst dashboard | [https://fraudshield-front.onrender.com](https://fraudshield-front.onrender.com) |
+| Spring Boot API | [https://fraudshield-app-0z3q.onrender.com](https://fraudshield-app-0z3q.onrender.com) |
+| API health | [https://fraudshield-app-0z3q.onrender.com/actuator/health](https://fraudshield-app-0z3q.onrender.com/actuator/health) |
+
+> The hosted services run on Render's free tier. They may take up to a minute to
+> wake after inactivity.
+
+## What FraudShield does
+
+FraudShield accepts transaction requests, publishes them to Kafka, and scores them
+asynchronously with:
+
+- A rule engine for obvious risks
+- An XGBoost model served through FastAPI
+- A rules-only fallback if the ML service is unavailable
+
+Analysts can review flagged cases, confirm fraud, mark false alarms, and send
+those decisions back into the retraining pipeline.
+
+## Key features
+
+- JWT authentication with `ADMIN` and `ANALYST` roles
+- Role-based API authorization
+- Kafka transaction producer and background consumer
+- Rule-based fraud checks
+- XGBoost fraud scoring through FastAPI
+- Saved model feature snapshots for retraining
+- Analyst review API with recorded reviewer and timestamp
+- Feedback-driven candidate model comparison
+- Classic, responsive HTML/CSS/JavaScript analyst dashboard
+- Docker Compose for a complete local stack
+- Render Blueprint for hosted deployment
 
 ## Architecture
 
 ```text
-Client -> Spring Boot API -> Kafka -> Transaction scorer
-                                   -> MySQL
-                                   -> FastAPI/XGBoost
+Analyst Dashboard
+       |
+       | HTTPS + JWT
+       v
+Spring Boot API ----------> MySQL / TiDB
+       |
+       | Kafka event
+       v
+Transaction Scorer --------> FastAPI / XGBoost
+       |
+       | Rules + ML result
+       v
+Transaction status and feature snapshot
 ```
 
-- Spring Boot handles authentication, transaction APIs, and analyst reviews.
-- Kafka decouples transaction submission from scoring.
-- MySQL stores transactions, review decisions, and feature snapshots.
-- FastAPI loads the XGBoost model and returns a fraud score.
-- The Java scorer falls back to rule-based scoring if the ML service is unavailable.
+### Request flow
 
-## Quick start with Docker
+1. A user submits a transaction to the Spring Boot API.
+2. The transaction is saved and published to the `transactions.created` topic.
+3. The Kafka consumer loads the transaction and builds model features.
+4. The scorer calls the FastAPI ML service.
+5. Rules and ML evidence are combined.
+6. The transaction becomes `APPROVED` or `FLAGGED`.
+7. Analysts review flagged cases and record a verdict.
 
-Docker Compose starts MySQL, Kafka, the FastAPI model service, and the Spring Boot API.
+## Technology stack
+
+| Area | Technology |
+|---|---|
+| Backend | Java 21, Spring Boot 4.2, Spring Security, Spring Data JPA |
+| Streaming | Apache Kafka |
+| Database | MySQL-compatible TiDB Cloud |
+| ML service | Python, FastAPI, XGBoost |
+| Frontend | HTML, CSS, JavaScript |
+| Deployment | Docker, Docker Compose, Render |
+| Authentication | JWT |
+
+## Frontend
+
+The analyst dashboard lives in the separate [`front end/`](front%20end/) folder.
+
+It includes:
+
+- Login and account creation
+- Awaiting-review transaction list
+- ML score and risk evidence
+- Confirm-fraud and false-alarm actions
+- Confirmed-fraud and false-alarm views
+- Responsive classic editorial design
+
+To run it locally:
+
+```powershell
+python -m http.server 5500 --directory "front end"
+```
+
+Open `http://localhost:5500`.
+
+## Run locally with Docker
+
+The Docker Compose stack starts MySQL, Kafka, FastAPI, and Spring Boot.
 
 ```powershell
 docker compose up --build
 ```
 
-The services are available at:
+Local endpoints:
 
-- Spring Boot API: `http://localhost:8080`
-- ML service: `http://localhost:8000`
-- Kafka: `localhost:9092`
+| Service | URL |
+|---|---|
+| Frontend | `http://localhost:5500` |
+| Spring Boot API | `http://localhost:8080` |
+| API health | `http://localhost:8080/actuator/health` |
+| ML service | `http://localhost:8000` |
+| ML health | `http://localhost:8000/health` |
 
-The compose file uses demo-only defaults for `DB_PASSWORD` and `JWT_SECRET`.
-To override them, copy `.env.example` to `.env` and edit the values.
+The Compose file uses demo-only defaults. Copy `.env.example` to `.env` before
+changing secrets.
 
-## Create the demo analyst
+## Authentication and authorization
 
-The first registered user becomes an administrator. Register and log in:
+The first registered user becomes `ADMIN`. Later registrations become `ANALYST`.
+
+The frontend stores the JWT in `sessionStorage`, and protected requests send:
+
+```http
+Authorization: Bearer <jwt-token>
+```
+
+Spring Security enforces permissions on the backend:
+
+- `/auth/**` — public
+- `POST /transactions` — `ADMIN` or `ANALYST`
+- `GET /transactions/**` — `ADMIN` or `ANALYST`
+- `POST /transactions/*/review` — `ADMIN` or `ANALYST`
+- Other routes — `ADMIN`
+
+## API examples
+
+### Register
 
 ```powershell
-$register = Invoke-RestMethod -Method Post `
-  -Uri http://localhost:8080/auth/register `
+Invoke-RestMethod -Method Post `
+  -Uri "https://fraudshield-app-0z3q.onrender.com/auth/register" `
   -ContentType "application/json" `
-  -Body '{"username":"admin","password":"secret123"}'
+  -Body '{"username":"analyst1","password":"secret123"}'
+```
 
+### Login
+
+```powershell
 $login = Invoke-RestMethod -Method Post `
-  -Uri http://localhost:8080/auth/login `
+  -Uri "https://fraudshield-app-0z3q.onrender.com/auth/login" `
   -ContentType "application/json" `
-  -Body '{"username":"admin","password":"secret123"}'
+  -Body '{"username":"analyst1","password":"secret123"}'
 
 $headers = @{ Authorization = "Bearer $($login.token)" }
 ```
 
-Submit a transaction:
+### Submit a transaction
 
 ```powershell
 Invoke-RestMethod -Method Post `
-  -Uri http://localhost:8080/transactions `
+  -Uri "https://fraudshield-app-0z3q.onrender.com/transactions" `
   -Headers $headers `
   -ContentType "application/json" `
   -Body '{"userId":1001,"amount":250000,"merchant":"Amazon","category":"shopping_net","location":"Delhi"}'
 ```
 
-The Kafka consumer scores it asynchronously. The `HIGH_AMOUNT` rule marks it flagged.
-
-## Analyst review API
-
-List unreviewed flagged transactions:
-
-```powershell
-Invoke-RestMethod -Uri "http://localhost:8080/transactions/flagged?limit=50" `
-  -Headers $headers
-```
-
-Submit a review:
+### Review a flagged transaction
 
 ```powershell
 Invoke-RestMethod -Method Post `
-  -Uri http://localhost:8080/transactions/1/review `
+  -Uri "https://fraudshield-app-0z3q.onrender.com/transactions/1/review" `
   -Headers $headers `
   -ContentType "application/json" `
   -Body '{"verdict":"CONFIRMED_FRAUD"}'
@@ -86,34 +205,37 @@ Invoke-RestMethod -Method Post `
 
 Valid verdicts are `CONFIRMED_FRAUD` and `FALSE_ALARM`.
 
-## Run tests
+## ML model
 
-The tests cover the analyst review workflow and validation rules.
+The model was trained on the simulated Sparkov credit-card dataset using
+time-based validation and holdout splits.
 
-```powershell
-$env:JAVA_HOME='C:\Users\ajayk\AppData\Local\jdks\jdk-21.0.10'
-$env:Path="$env:JAVA_HOME\bin;$env:Path"
-.\mvnw.cmd test
-```
+| Metric | Result |
+|---|---:|
+| Validation PR-AUC | `0.9026` |
+| Test PR-AUC | `0.8629` |
+| Test recall at validation threshold | `0.898` |
+| Test precision at validation threshold | `0.503` |
+| Test F1 | `0.645` |
 
-## Load test
+The validation-selected threshold is `0.3390886187553406` in the original model.
+The current retrained model uses `0.3438475728034973`.
 
-Install the load-test dependency and run a concurrent test:
+> The dataset is simulated and US-cardholder oriented. These results are
+> portfolio evidence, not proof of real-world fraud detection performance.
 
-```powershell
-python -m pip install -r load-test\requirements.txt
-python load-test\load_test.py --requests 500 --concurrency 20
-```
+## Feedback loop
 
-The script authenticates, registers the demo admin if needed, sends transactions,
-and reports success count, failures, throughput, average latency, and p95 latency.
+The retraining script:
 
-## Retraining
+1. Reads `CONFIRMED_FRAUD` and `FALSE_ALARM` decisions from MySQL.
+2. Uses the feature snapshot saved at scoring time.
+3. Combines reviewed cases with the original training data.
+4. Trains a candidate XGBoost model.
+5. Compares candidate and current test PR-AUC.
+6. Replaces the current model only if the candidate is better.
 
-The retraining script reads analyst decisions and saved feature snapshots from MySQL,
-combines them with the original training data, trains a candidate model, and compares
-its test PR-AUC with the current model. It replaces the current model only when the
-candidate performs better.
+Run it from the `ml` directory:
 
 ```powershell
 $env:DB_PASSWORD='your-db-password'
@@ -121,46 +243,44 @@ Set-Location ml
 .\.venv\Scripts\python.exe retrain.py
 ```
 
-The script writes candidate files as `fraud_model_v2.json` and `meta_v2.json`.
-The current model is replaced only after the comparison succeeds.
+## Tests and load testing
 
-## Model evidence and limitations
-
-The XGBoost model was trained on a simulated Sparkov credit-card dataset.
-The measured time-based holdout result was:
-
-- Test PR-AUC: `0.8629`
-- Recall at the validation-selected threshold: about `90%`
-- The test precision was lower than validation precision because the test period had
-  fewer frauds.
-
-The generator's transactions are synthetic and do not represent real fraud. The
-retraining pipeline demonstrates the feedback loop, but its result is not evidence
-of improved real-world fraud detection.
-
-The dataset is US-cardholder oriented, while the demo application uses Indian cities
-and rupee amounts. A real deployment would need local labeled data and retraining.
-
-## Local Java run
-
-For local development with MySQL and Kafka running on the host:
+Run backend tests:
 
 ```powershell
-$env:DB_PASSWORD='your-db-password'
-$env:JWT_SECRET='your-long-random-secret'
-.\run.ps1
+.\mvnw.cmd test
 ```
 
-## Hosted deployment
+Run the concurrent API load test:
 
-The repository includes a Render Blueprint at `render.yaml`. It creates the
-Spring Boot API, FastAPI ML service, and static frontend. MySQL and Kafka remain
-external services because the free Render Blueprint does not include managed
-MySQL or Kafka.
+```powershell
+python -m pip install -r load-test\requirements.txt
+python load-test\load_test.py --requests 500 --concurrency 20
+```
 
-See [DEPLOYMENT.md](DEPLOYMENT.md) for the required environment variables,
-external-service setup, and production checklist.
+The load test reports success count, failures, throughput, average latency, and
+p95 latency.
 
-The demo compose configuration is intended for local demonstration, not production.
-Before a public deployment, use managed secrets, TLS, a non-root database account,
-network restrictions, monitoring, backups, and a production-grade Kafka setup.
+## Deployment
+
+The repository includes a [`render.yaml`](render.yaml) Blueprint for:
+
+- Spring Boot API
+- FastAPI ML service
+- Static frontend
+
+MySQL and Kafka are external managed services. See
+[DEPLOYMENT.md](DEPLOYMENT.md) for environment variables and setup steps.
+
+## Project limitations
+
+- The free Render tier spins down after inactivity.
+- The demo uses synthetic transaction data.
+- The ML model was trained on US cardholder data, not Indian transaction data.
+- Kafka and MySQL are external services for the hosted deployment.
+- The current account registration flow is designed for a demo, not production
+  identity provisioning.
+
+## License
+
+This project is available for learning and portfolio use.
