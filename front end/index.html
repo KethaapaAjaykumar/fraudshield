@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="FraudShield analyst review console">
+    <title>FraudShield — Analyst Desk</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="grain" aria-hidden="true"></div>
+
+    <main id="loginView" class="login-view">
+        <section class="login-hero">
+            <div class="brand-mark">FS</div>
+            <p class="eyebrow">Fraud intelligence / Analyst console</p>
+            <h1>Make every alert<br><em>earn its verdict.</em></h1>
+            <p class="hero-copy">
+                A focused review desk for high-risk transactions, model evidence,
+                and accountable analyst decisions.
+            </p>
+            <div class="hero-rule">
+                <span>01</span>
+                <p>Review the evidence</p>
+            </div>
+            <div class="hero-rule">
+                <span>02</span>
+                <p>Record the verdict</p>
+            </div>
+        </section>
+
+        <section class="login-panel">
+            <div class="login-panel-inner">
+                <p class="panel-kicker">Secure access</p>
+                <h2 id="authTitle">Enter the desk</h2>
+                <p id="authSubtitle" class="muted">Sign in with your analyst account.</p>
+
+                <form id="authForm" novalidate>
+                    <label for="username">Username</label>
+                    <input id="username" name="username" autocomplete="username" required>
+
+                    <label for="password">Password</label>
+                    <input id="password" name="password" type="password"
+                           autocomplete="current-password" minlength="6" required>
+
+                    <p id="authError" class="form-error" role="alert"></p>
+                    <button id="authSubmit" class="primary-button" type="submit">
+                        <span>Sign in</span>
+                        <b aria-hidden="true">→</b>
+                    </button>
+                </form>
+
+                <button id="authToggle" class="text-button" type="button">
+                    Create an account
+                </button>
+                <p class="local-note">Local demo · API at http://localhost:8080</p>
+            </div>
+        </section>
+    </main>
+
+    <div id="appView" class="app-view hidden">
+        <aside class="sidebar">
+            <div>
+                <div class="brand-row">
+                    <div class="brand-mark small">FS</div>
+                    <div>
+                        <strong>FraudShield</strong>
+                        <span>Analyst desk</span>
+                    </div>
+                </div>
+
+                <nav aria-label="Review filters">
+                    <button class="nav-button active" data-filter="UNREVIEWED">
+                        <span>Awaiting review</span>
+                        <b id="unreviewedCount">0</b>
+                    </button>
+                    <button class="nav-button" data-filter="CONFIRMED_FRAUD">
+                        <span>Confirmed fraud</span>
+                        <b id="confirmedCount">0</b>
+                    </button>
+                    <button class="nav-button" data-filter="FALSE_ALARM">
+                        <span>False alarms</span>
+                        <b id="falseAlarmCount">0</b>
+                    </button>
+                </nav>
+            </div>
+
+            <div class="sidebar-footer">
+                <div class="analyst-chip">
+                    <span id="analystInitial">A</span>
+                    <div>
+                        <strong id="analystName">Analyst</strong>
+                        <small id="analystRole">Session</small>
+                    </div>
+                </div>
+                <button id="logoutButton" class="logout-button" type="button">End session</button>
+            </div>
+        </aside>
+
+        <section class="workspace">
+            <header class="workspace-header">
+                <div>
+                    <p class="eyebrow">Decision console / <span id="currentFilterLabel">Awaiting review</span></p>
+                    <h2 id="pageTitle">Awaiting review</h2>
+                </div>
+                <button id="refreshButton" class="refresh-button" type="button">
+                    <span aria-hidden="true">↻</span> Refresh
+                </button>
+            </header>
+
+            <div class="summary-strip">
+                <article>
+                    <span>Visible cases</span>
+                    <strong id="visibleCount">0</strong>
+                </article>
+                <article>
+                    <span>Highest ML score</span>
+                    <strong id="highestScore">—</strong>
+                </article>
+                <article>
+                    <span>Review mode</span>
+                    <strong id="reviewMode">Pending</strong>
+                </article>
+            </div>
+
+            <div id="notice" class="notice" role="status" aria-live="polite"></div>
+            <div id="transactionList" class="transaction-list"></div>
+        </section>
+    </div>
+
+    <div id="confirmDialog" class="dialog hidden" role="dialog" aria-modal="true"
+         aria-labelledby="dialogTitle">
+        <div class="dialog-card">
+            <p class="eyebrow">Confirm decision</p>
+            <h2 id="dialogTitle">Mark as confirmed fraud?</h2>
+            <p id="dialogCopy">This verdict will be saved to the transaction and used in retraining.</p>
+            <div class="dialog-actions">
+                <button id="dialogCancel" class="secondary-button" type="button">Cancel</button>
+                <button id="dialogConfirm" class="primary-button" type="button">Confirm</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
