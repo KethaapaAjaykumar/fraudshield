@@ -12,8 +12,10 @@ python -m http.server 5500 --directory "front end"
 
 Open `http://localhost:5500`.
 
-The frontend calls `http://localhost:8080` by default. To use another API URL,
-set `window.FRAUDSHIELD_API_URL` before `app.js` loads in `index.html`.
+The frontend calls `http://localhost:8080` when opened from localhost.
+For a hosted frontend, `config.js` uses
+`https://fraudshield-app.onrender.com`. Change that URL in `config.js` if your
+backend has a different hostname.
 
 ## Features
 

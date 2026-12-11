@@ -151,6 +151,16 @@ $env:JWT_SECRET='your-long-random-secret'
 .\run.ps1
 ```
 
+## Hosted deployment
+
+The repository includes a Render Blueprint at `render.yaml`. It creates the
+Spring Boot API, FastAPI ML service, and static frontend. MySQL and Kafka remain
+external services because the free Render Blueprint does not include managed
+MySQL or Kafka.
+
+See [DEPLOYMENT.md](DEPLOYMENT.md) for the required environment variables,
+external-service setup, and production checklist.
+
 The demo compose configuration is intended for local demonstration, not production.
 Before a public deployment, use managed secrets, TLS, a non-root database account,
 network restrictions, monitoring, backups, and a production-grade Kafka setup.
