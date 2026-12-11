@@ -14,8 +14,8 @@ Open `http://localhost:5500`.
 
 The frontend calls `http://localhost:8080` when opened from localhost.
 For a hosted frontend, `config.js` uses
-`https://fraudshield-app.onrender.com`. Change that URL in `config.js` if your
-backend has a different hostname.
+`https://fraudshield-app-0z3q.onrender.com`. Change that URL in `config.js` if
+your backend has a different hostname.
 
 ## Features
 
