@@ -6,6 +6,7 @@ import org.springframework.kafka.annotation.KafkaListener;
 import org.springframework.stereotype.Component;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 
 @Slf4j
 @Component
@@ -21,8 +22,17 @@ public class TransactionScorer {
         repository.findById(Long.valueOf(transactionId)).ifPresent(t -> {
             List<String> reasons = new ArrayList<>(ruleEngine.evaluate(t));
 
+            // Build the features once and keep them with the transaction
+            Map<String, Object> features = featureBuilder.build(t);
+            t.setFeatHour(((Number) features.get("hour")).intValue());
+            t.setFeatCount1h(((Number) features.get("txn_count_1h")).longValue());
+            t.setFeatCount24h(((Number) features.get("txn_count_24h")).longValue());
+            t.setFeatAmtVsAvg(((Number) features.get("amt_vs_avg")).doubleValue());
+            Object secs = features.get("secs_since_last");
+            t.setFeatSecsSinceLast(secs == null ? null : ((Number) secs).doubleValue());
+
             try {
-                MlClient.Prediction p = mlClient.predict(featureBuilder.build(t));
+                MlClient.Prediction p = mlClient.predict(features);
                 t.setMlScore(p.score());
                 t.setScoredBy("ML+RULES");
                 if (p.fraud()) {

@@ -24,5 +24,19 @@ public class Transaction {
     @Enumerated(EnumType.STRING)
     private Status status;
 
+    // Analyst review
+    @Enumerated(EnumType.STRING)
+    private ReviewStatus reviewStatus = ReviewStatus.UNREVIEWED;
+    private String reviewedBy;
+    private Instant reviewedAt;
+
+    // Snapshot of the features the model saw when this was scored (used for retraining)
+    private Integer featHour;
+    private Long featCount1h;
+    private Long featCount24h;
+    private Double featAmtVsAvg;
+    private Double featSecsSinceLast;
+
     public enum Status { PENDING, APPROVED, FLAGGED }
+    public enum ReviewStatus { UNREVIEWED, CONFIRMED_FRAUD, FALSE_ALARM }
 }

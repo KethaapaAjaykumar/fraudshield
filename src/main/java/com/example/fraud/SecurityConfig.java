@@ -24,6 +24,7 @@ public class SecurityConfig {
                 .requestMatchers("/error").permitAll()
                 .requestMatchers("/auth/**").permitAll()
                 .requestMatchers(HttpMethod.POST, "/transactions").hasAnyRole("ADMIN", "ANALYST")
+                .requestMatchers(HttpMethod.POST, "/transactions/*/review").hasAnyRole("ADMIN", "ANALYST")
                 .requestMatchers(HttpMethod.GET, "/transactions/**").hasAnyRole("ADMIN", "ANALYST")
                 .anyRequest().hasRole("ADMIN"))
             .addFilterBefore(jwtAuthFilter, UsernamePasswordAuthenticationFilter.class);
