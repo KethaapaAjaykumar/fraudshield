@@ -1,0 +1,9 @@
+.git
+.github
+target
+ml/data
+ml/.venv
+__pycache__
+*.pyc
+*.log
+.env
