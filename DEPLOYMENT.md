@@ -51,7 +51,7 @@ properties. Add provider-specific environment variables before production use.
    - `SPRING_DATASOURCE_PASSWORD`
    - `SPRING_KAFKA_BOOTSTRAP_SERVERS`
    - `KAFKA_SASL_JAAS_CONFIG`
-   - `KAFKA_SSL_TRUSTSTORE_CERTIFICATES`
+   - `KAFKA_SSL_TRUSTSTORE_LOCATION=/etc/secrets/aiven-ca.pem`
    - `KAFKA_SSL_TRUSTSTORE_TYPE=PEM`
 5. Deploy the Blueprint.
 
@@ -61,9 +61,9 @@ The app health check is `/actuator/health`; the ML health check is `/health`.
 
 The Blueprint uses `SASL_SSL`, `SCRAM-SHA-256`, and a `PEM` truststore for Kafka.
 Replace the JAAS value with the credential string provided by your
-Kafka-compatible service and paste the CA certificate contents into the
-truststore certificates variable. For local Docker Compose, the application
-properties fall back to `PLAINTEXT`.
+Kafka-compatible service and upload the CA certificate as the Render secret file
+`/etc/secrets/aiven-ca.pem`. For local Docker Compose, the application properties
+fall back to `PLAINTEXT`.
 
 ## Frontend API URL
 

@@ -21,8 +21,8 @@ services:
         value: SCRAM-SHA-256
       - key: KAFKA_SASL_JAAS_CONFIG
         sync: false
-      - key: KAFKA_SSL_TRUSTSTORE_CERTIFICATES
-        sync: false
+      - key: KAFKA_SSL_TRUSTSTORE_LOCATION
+        value: /etc/secrets/aiven-ca.pem
       - key: KAFKA_SSL_TRUSTSTORE_TYPE
         value: PEM
       - key: JWT_SECRET
