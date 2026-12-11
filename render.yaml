@@ -18,8 +18,10 @@ services:
       - key: KAFKA_SECURITY_PROTOCOL
         value: SASL_SSL
       - key: KAFKA_SASL_MECHANISM
-        value: PLAIN
+        value: SCRAM-SHA-256
       - key: KAFKA_SASL_JAAS_CONFIG
+        sync: false
+      - key: KAFKA_SSL_TRUSTSTORE_CERTIFICATES
         sync: false
       - key: JWT_SECRET
         generateValue: true
