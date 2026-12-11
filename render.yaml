@@ -23,6 +23,8 @@ services:
         sync: false
       - key: KAFKA_SSL_TRUSTSTORE_CERTIFICATES
         sync: false
+      - key: KAFKA_SSL_TRUSTSTORE_TYPE
+        value: PEM
       - key: JWT_SECRET
         generateValue: true
       - key: ML_SERVICE_URL
