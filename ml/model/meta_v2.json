@@ -1,0 +1,31 @@
+{
+  "features": [
+    "amt",
+    "hour",
+    "category",
+    "txn_count_1h",
+    "txn_count_24h",
+    "amt_vs_avg",
+    "secs_since_last"
+  ],
+  "categories": [
+    "entertainment",
+    "food_dining",
+    "gas_transport",
+    "grocery_net",
+    "grocery_pos",
+    "health_fitness",
+    "home",
+    "kids_pets",
+    "misc_net",
+    "misc_pos",
+    "personal_care",
+    "shopping_net",
+    "shopping_pos",
+    "travel"
+  ],
+  "threshold": 0.3438475728034973,
+  "review_count": 1,
+  "confirmed_fraud": 1,
+  "false_alarm": 0
+}

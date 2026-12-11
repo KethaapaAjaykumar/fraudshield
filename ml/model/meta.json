@@ -24,5 +24,8 @@
     "shopping_pos",
     "travel"
   ],
-  "threshold": 0.3390886187553406
+  "threshold": 0.3438475728034973,
+  "review_count": 1,
+  "confirmed_fraud": 1,
+  "false_alarm": 0
 }

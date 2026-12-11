@@ -1,11 +1,12 @@
 import json
 import numpy as np
-import pandas as pd
 import xgboost as xgb
 from pathlib import Path
 from sklearn.metrics import (average_precision_score, confusion_matrix,
                              precision_recall_curve, precision_score,
                              recall_score, f1_score)
+
+from model_utils import load_original_data
 
 DATA = Path("data")
 OUT = Path("model")
@@ -14,41 +15,7 @@ OUT.mkdir(exist_ok=True)
 TARGET_PRECISION = 0.6   # business choice: at least 60% of flags should be real fraud
 
 
-def count_prior(secs, window):
-    """For each row (sorted by time), count earlier rows within `window` seconds."""
-    s = secs.to_numpy()
-    left = np.searchsorted(s, s - window, side="left")
-    return pd.Series(np.arange(len(s)) - left, index=secs.index)
-
-
-train = pd.read_csv(DATA / "fraudTrain.csv")
-test = pd.read_csv(DATA / "fraudTest.csv")
-train["is_train"] = True
-test["is_train"] = False
-
-df = pd.concat([train, test], ignore_index=True)
-df["ts"] = pd.to_datetime(df["trans_date_trans_time"])
-df = df.sort_values(["cc_num", "ts"]).reset_index(drop=True)
-df["secs"] = (df["ts"] - pd.Timestamp("2019-01-01")).dt.total_seconds()
-
-g = df.groupby("cc_num")
-df["secs_since_last"] = g["secs"].diff()
-df["txn_count_1h"] = g["secs"].transform(lambda s: count_prior(s, 3600))
-df["txn_count_24h"] = g["secs"].transform(lambda s: count_prior(s, 86400))
-prev_avg = g["amt"].transform(lambda s: s.expanding().mean().shift(1))
-df["amt_vs_avg"] = (df["amt"] / prev_avg).fillna(1.0)
-
-categories = sorted(train["category"].unique())
-X = pd.DataFrame({
-    "amt": df["amt"],
-    "hour": df["ts"].dt.hour,
-    "category": pd.Categorical(df["category"], categories=categories),
-    "txn_count_1h": df["txn_count_1h"],
-    "txn_count_24h": df["txn_count_24h"],
-    "amt_vs_avg": df["amt_vs_avg"],
-    "secs_since_last": df["secs_since_last"],
-})
-y = df["is_fraud"]
+df, X, y, categories = load_original_data(DATA)
 
 # Time-based split: fit on the first 80% of training dates, validate on the last 20%, test on fraudTest
 is_train = df["is_train"]
