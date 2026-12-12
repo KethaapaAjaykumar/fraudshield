@@ -16,10 +16,10 @@ public class MlClient {
     public MlClient(@Value("${ml.service.url}") String baseUrl) {
         HttpClient http = HttpClient.newBuilder()
                 .version(HttpClient.Version.HTTP_1_1)
-                .connectTimeout(Duration.ofMillis(500))
+                .connectTimeout(Duration.ofSeconds(5))
                 .build();
         JdkClientHttpRequestFactory factory = new JdkClientHttpRequestFactory(http);
-        factory.setReadTimeout(Duration.ofMillis(1000));   // never wait long for the model
+        factory.setReadTimeout(Duration.ofSeconds(5));
         this.client = RestClient.builder().baseUrl(baseUrl).requestFactory(factory).build();
     }
 
