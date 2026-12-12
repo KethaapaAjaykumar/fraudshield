@@ -3,129 +3,259 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="FraudShield analyst review console">
-    <title>FraudShield — Analyst Desk</title>
+    <meta name="description" content="FraudShield transaction fraud dashboard">
+    <title>FraudShield — Transaction Intelligence</title>
     <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-    <div class="grain" aria-hidden="true"></div>
-
     <main id="loginView" class="login-view">
-        <section class="login-hero">
-            <div class="brand-mark">FS</div>
-            <p class="eyebrow">Fraud intelligence / Analyst console</p>
-            <h1>Make every alert<br><em>earn its verdict.</em></h1>
-            <p class="hero-copy">
-                A focused review desk for high-risk transactions, model evidence,
-                and accountable analyst decisions.
-            </p>
-            <div class="hero-rule">
-                <span>01</span>
-                <p>Review the evidence</p>
+        <section class="login-story">
+            <div class="login-brand">
+                <span class="brand-icon">F</span>
+                <span>FraudShield</span>
             </div>
-            <div class="hero-rule">
-                <span>02</span>
-                <p>Record the verdict</p>
+            <h1>One place to review every suspicious transaction.</h1>
+            <p>Login, create mock cases, and make accountable fraud decisions.</p>
+            <div class="login-proof">
+                <span>JWT security</span>
+                <span>Kafka scoring</span>
+                <span>XGBoost model</span>
             </div>
         </section>
 
-        <section class="login-panel">
-            <div class="login-panel-inner">
-                <p class="panel-kicker">Secure access</p>
-                <h2 id="authTitle">Enter the desk</h2>
-                <p id="authSubtitle" class="muted">Sign in with your analyst account.</p>
-
-                <form id="authForm" novalidate>
-                    <label for="username">Username</label>
-                    <input id="username" name="username" autocomplete="username" required>
-
-                    <label for="password">Password</label>
-                    <input id="password" name="password" type="password"
-                           autocomplete="current-password" minlength="6" required>
-
-                    <p id="authError" class="form-error" role="alert"></p>
-                    <button id="authSubmit" class="primary-button" type="submit">
-                        <span>Sign in</span>
-                        <b aria-hidden="true">→</b>
-                    </button>
-                </form>
-
-                <button id="authToggle" class="text-button" type="button">
-                    Create an account
-                </button>
-                <p class="local-note">Hosted demo · FraudShield API</p>
+        <section class="login-card">
+            <div class="login-card-head">
+                <p class="eyebrow">Secure analyst access</p>
+                <h2 id="authTitle">Welcome back</h2>
+                <p id="authSubtitle">Sign in to your FraudShield workspace.</p>
             </div>
+
+            <form id="authForm" novalidate>
+                <label for="username">Username</label>
+                <input id="username" name="username" autocomplete="username" required>
+
+                <label for="password">Password</label>
+                <input id="password" name="password" type="password"
+                       autocomplete="current-password" minlength="6" required>
+
+                <p id="authError" class="form-error" role="alert"></p>
+                <button id="authSubmit" class="primary-button" type="submit">
+                    <span>Log in</span>
+                </button>
+            </form>
+
+            <button id="authToggle" class="secondary-link" type="button">
+                Create a new account
+            </button>
+            <p class="login-note">Hosted demo · API connected</p>
         </section>
     </main>
 
     <div id="appView" class="app-view hidden">
-        <aside class="sidebar">
-            <div>
-                <div class="brand-row">
-                    <div class="brand-mark small">FS</div>
+        <header class="topbar">
+            <button class="topbar-brand" type="button" data-panel="review">
+                <span class="brand-icon">F</span>
+                <strong>FraudShield</strong>
+            </button>
+
+            <nav class="topnav" aria-label="Main panels">
+                <button class="topnav-button active" data-panel="review">
+                    <span aria-hidden="true">⌂</span>
+                    <b>Review</b>
+                </button>
+                <button class="topnav-button" data-panel="submit">
+                    <span aria-hidden="true">＋</span>
+                    <b>Add case</b>
+                </button>
+                <button class="topnav-button" data-panel="mock">
+                    <span aria-hidden="true">✦</span>
+                    <b>Mock lab</b>
+                </button>
+            </nav>
+
+            <div class="account-menu">
+                <span id="analystInitial" class="avatar">A</span>
+                <div>
+                    <strong id="analystName">Analyst</strong>
+                    <small id="analystRole">Session</small>
+                </div>
+                <button id="logoutButton" type="button">Log out</button>
+            </div>
+        </header>
+
+        <div class="page-shell">
+            <aside class="left-sidebar">
+                <div class="profile-card">
+                    <span id="profileInitial" class="avatar large">A</span>
                     <div>
-                        <strong>FraudShield</strong>
-                        <span>Analyst desk</span>
+                        <strong id="profileName">Analyst</strong>
+                        <small>FraudShield workspace</small>
                     </div>
                 </div>
 
-                <nav aria-label="Review filters">
-                    <button class="nav-button active" data-filter="UNREVIEWED">
-                        <span>Awaiting review</span>
-                        <b id="unreviewedCount">0</b>
+                <nav class="side-menu" aria-label="Workspace navigation">
+                    <button class="side-button active" data-panel="review">
+                        <span>⌂</span> Review queue
                     </button>
-                    <button class="nav-button" data-filter="CONFIRMED_FRAUD">
-                        <span>Confirmed fraud</span>
-                        <b id="confirmedCount">0</b>
+                    <button class="side-button" data-panel="submit">
+                        <span>＋</span> Add transaction
                     </button>
-                    <button class="nav-button" data-filter="FALSE_ALARM">
-                        <span>False alarms</span>
-                        <b id="falseAlarmCount">0</b>
+                    <button class="side-button" data-panel="mock">
+                        <span>✦</span> Mock data lab
                     </button>
                 </nav>
-            </div>
 
-            <div class="sidebar-footer">
-                <div class="analyst-chip">
-                    <span id="analystInitial">A</span>
-                    <div>
-                        <strong id="analystName">Analyst</strong>
-                        <small id="analystRole">Session</small>
+                <div class="side-tip">
+                    <strong>Portfolio demo</strong>
+                    <p>Create your own cases or use mock presets to populate the review queue.</p>
+                </div>
+            </aside>
+
+            <section class="main-column">
+                <section id="reviewPanel" class="panel active" aria-label="Review queue">
+                    <header class="panel-header">
+                        <div>
+                            <p class="eyebrow">Transaction review</p>
+                            <h2 id="pageTitle">Awaiting review</h2>
+                            <p id="pageSubtitle">Review model and rule evidence before recording a verdict.</p>
+                        </div>
+                        <button id="refreshButton" class="outline-button" type="button">
+                            ↻ Refresh
+                        </button>
+                    </header>
+
+                    <div class="filter-tabs" aria-label="Review filters">
+                        <button class="filter-button active" data-filter="UNREVIEWED">
+                            Awaiting <span id="unreviewedCount">0</span>
+                        </button>
+                        <button class="filter-button" data-filter="CONFIRMED_FRAUD">
+                            Confirmed <span id="confirmedCount">0</span>
+                        </button>
+                        <button class="filter-button" data-filter="FALSE_ALARM">
+                            False alarms <span id="falseAlarmCount">0</span>
+                        </button>
+                    </div>
+
+                    <div id="notice" class="notice" role="status" aria-live="polite"></div>
+                    <div id="transactionList" class="transaction-feed"></div>
+                </section>
+
+                <section id="submitPanel" class="panel" aria-label="Add transaction">
+                    <header class="panel-header">
+                        <div>
+                            <p class="eyebrow">Manual entry</p>
+                            <h2>Create a transaction</h2>
+                            <p>Add a case exactly as a payment application would send it.</p>
+                        </div>
+                    </header>
+
+                    <form id="transactionForm" class="form-card">
+                        <div class="form-grid">
+                            <label>
+                                User ID
+                                <input id="userId" name="userId" type="number" min="1"
+                                       placeholder="1001" required>
+                            </label>
+                            <label>
+                                Amount (₹)
+                                <input id="amount" name="amount" type="number" min="0.01"
+                                       step="0.01" placeholder="250000" required>
+                            </label>
+                            <label>
+                                Merchant
+                                <input id="merchant" name="merchant" placeholder="Amazon" required>
+                            </label>
+                            <label>
+                                Category
+                                <select id="category" name="category" required>
+                                    <option value="shopping_net">Shopping online</option>
+                                    <option value="shopping_pos">Shopping in store</option>
+                                    <option value="food_dining">Food and dining</option>
+                                    <option value="travel">Travel</option>
+                                    <option value="gas_transport">Transport</option>
+                                    <option value="health_fitness">Health</option>
+                                    <option value="entertainment">Entertainment</option>
+                                </select>
+                            </label>
+                            <label class="wide-field">
+                                Location
+                                <input id="location" name="location" placeholder="Delhi" required>
+                            </label>
+                        </div>
+                        <p id="transactionError" class="form-error" role="alert"></p>
+                        <button id="transactionSubmit" class="primary-button" type="submit">
+                            Submit transaction
+                        </button>
+                    </form>
+
+                    <div class="form-help">
+                        <strong>What happens next?</strong>
+                        <p>The backend saves the case, publishes it to Kafka, and scores it
+                           with rules plus the XGBoost model.</p>
+                    </div>
+                </section>
+
+                <section id="mockPanel" class="panel" aria-label="Mock data lab">
+                    <header class="panel-header">
+                        <div>
+                            <p class="eyebrow">Mock data lab</p>
+                            <h2>Populate the dashboard</h2>
+                            <p>Create realistic demo cases without using the API console.</p>
+                        </div>
+                    </header>
+
+                    <div class="mock-hero">
+                        <div>
+                            <span class="mock-badge">Portfolio demo</span>
+                            <h3>Generate a complete test set</h3>
+                            <p>Create normal, high-risk, location-jump, and velocity cases
+                               in one click.</p>
+                        </div>
+                        <button id="generateAllButton" class="primary-button" type="button">
+                            Generate 10 cases
+                        </button>
+                    </div>
+
+                    <div id="mockGrid" class="mock-grid"></div>
+                </section>
+            </section>
+
+            <aside class="right-sidebar">
+                <div class="summary-card">
+                    <h3>Workspace summary</h3>
+                    <div class="summary-row">
+                        <span>Awaiting review</span>
+                        <strong id="summaryUnreviewed">0</strong>
+                    </div>
+                    <div class="summary-row">
+                        <span>Confirmed fraud</span>
+                        <strong id="summaryConfirmed">0</strong>
+                    </div>
+                    <div class="summary-row">
+                        <span>False alarms</span>
+                        <strong id="summaryFalse">0</strong>
                     </div>
                 </div>
-                <button id="logoutButton" class="logout-button" type="button">End session</button>
-            </div>
-        </aside>
 
-        <section class="workspace">
-            <header class="workspace-header">
-                <div>
-                    <p class="eyebrow">Decision console / <span id="currentFilterLabel">Awaiting review</span></p>
-                    <h2 id="pageTitle">Awaiting review</h2>
+                <div class="activity-card">
+                    <h3>How it works</h3>
+                    <ol>
+                        <li><span>1</span>Submit a transaction</li>
+                        <li><span>2</span>Kafka starts scoring</li>
+                        <li><span>3</span>Rules + ML decide</li>
+                        <li><span>4</span>Analyst records verdict</li>
+                    </ol>
                 </div>
-                <button id="refreshButton" class="refresh-button" type="button">
-                    <span aria-hidden="true">↻</span> Refresh
-                </button>
-            </header>
 
-            <div class="summary-strip">
-                <article>
-                    <span>Visible cases</span>
-                    <strong id="visibleCount">0</strong>
-                </article>
-                <article>
-                    <span>Highest ML score</span>
-                    <strong id="highestScore">—</strong>
-                </article>
-                <article>
-                    <span>Review mode</span>
-                    <strong id="reviewMode">Pending</strong>
-                </article>
-            </div>
-
-            <div id="notice" class="notice" role="status" aria-live="polite"></div>
-            <div id="transactionList" class="transaction-list"></div>
-        </section>
+                <div class="activity-card">
+                    <h3>Live endpoints</h3>
+                    <a href="https://fraudshield-app-0z3q.onrender.com/actuator/health"
+                       target="_blank" rel="noreferrer">API health</a>
+                    <a href="https://fraudshield-front.onrender.com"
+                       target="_blank" rel="noreferrer">Frontend</a>
+                </div>
+            </aside>
+        </div>
     </div>
 
     <div id="confirmDialog" class="dialog hidden" role="dialog" aria-modal="true"
@@ -133,7 +263,7 @@
         <div class="dialog-card">
             <p class="eyebrow">Confirm decision</p>
             <h2 id="dialogTitle">Mark as confirmed fraud?</h2>
-            <p id="dialogCopy">This verdict will be saved to the transaction and used in retraining.</p>
+            <p id="dialogCopy">This verdict will be saved to the transaction.</p>
             <div class="dialog-actions">
                 <button id="dialogCancel" class="secondary-button" type="button">Cancel</button>
                 <button id="dialogConfirm" class="primary-button" type="button">Confirm</button>
